@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumPulse | QA Automation Sandbox</title>
+    <style>
+        :root {
+            /* Cyberpunk Palette */
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-error: #ef4444;
+            --accent-success: #22c55e;
+
+            /* Spacing & Layout */
+            --spacing-unit: 8px;
+            --container-width: 1200px;
+        }
+
+        /* Reset & Base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Light Mode Overrides (controlled by JS) */
+        body[data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.2s;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3 {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            background: linear-gradient(to right, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Layout Utils */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section {
+            padding: 4rem 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .flex {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Automation Hidden (Exists in DOM, not visible) */
+        .automation-hidden {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        /* Components */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 4px;
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .btn-outline:hover {
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        /* 1. Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 0;
+        }
+
+        header .flex {
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            margin-right: 1.5rem;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* 2. Hero */
+        #hero {
+            padding-top: 8rem;
+            text-align: center;
+        }
+
+        #hero h1 {
+            margin-bottom: 1.5rem;
+        }
+
+        #hero p {
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* 3. Client Logos */
+        .logo-grid {
+            grid-template-columns: repeat(5, 1fr);
+            opacity: 0.5;
+            padding: 2rem 0;
+        }
+
+        .client-logo {
+            background: var(--bg-card);
+            height: 60px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 4. Feature Tabs */
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: transparent;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            font-size: 1.1rem;
+        }
+
+        .tab-btn[data-state="active"] {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-content[data-state="active"] {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* 5. System Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+        }
+
+        .stat-card {
+            padding: 2rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid rgba(6, 182, 212, 0.1);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+        }
+
+        /* 6. Config Panel */
+        .config-panel {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 26px;
+            bg: #334155;
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            background-color: #334155;
+        }
+
+        .toggle-switch[data-checked="true"] {
+            background-color: var(--accent-purple);
+        }
+
+        .toggle-thumb {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch[data-checked="true"] .toggle-thumb {
+            transform: translateX(24px);
+        }
+
+        /* 7. Server Grid */
+        #server-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .server-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid var(--accent-success);
+        }
+
+        .server-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-success), transparent);
+        }
+
+        .server-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--accent-success);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        /* 8. Resource Slider */
+        .range-container {
+            width: 100%;
+            padding: 2rem 0;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+
+        .slider-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-left: 1rem;
+        }
+
+        /* 9. Data Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.5);
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            color: var(--accent-cyan);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* 10. File Upload */
+        .dropzone {
+            border: 2px dashed var(--text-secondary);
+            border-radius: 8px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .dropzone:hover,
+        .dropzone.drag-over {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.05);
+            color: var(--accent-cyan);
+        }
+
+        /* 11. Pricing Cards */
+        .pricing-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .price-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .price-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .price-card[data-state="active"] {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            color: var(--text-primary);
+        }
+
+        /* 12. FAQ */
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .faq-item[aria-expanded="true"] {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);
+        }
+
+        .faq-trigger {
+            padding: 1.5rem;
+            width: 100%;
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-content {
+            display: none;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .faq-item[aria-expanded="true"] .faq-content {
+            display: block;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .faq-icon {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .faq-item[aria-expanded="true"] .faq-icon {
+            transform: rotate(180deg);
+            color: var(--accent-cyan);
+        }
+
+        /* FAQ Controls */
+        .faq-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .faq-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .faq-search:focus {
+            border-color: var(--accent-cyan);
+            outline: none;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* FAQ Log */
+        .faq-log-panel {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #00ff00;
+            height: 150px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            border-bottom: 1px solid #111;
+            padding-bottom: 2px;
+        }
+
+        /* 13. Contact & Footer */
+        footer {
+            background: #020617;
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .contact-form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        /* 14. Trap Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay[data-state="active"] {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay[data-state="active"] .modal {
+            transform: scale(1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <!-- 1. Sticky Header -->
+    <header>
+        <div class="container flex">
+            <div class="logo">QuantumPulse</div>
+            <nav>
+                <a href="#" class="nav-link">Features</a>
+                <a href="#" class="nav-link">Pricing</a>
+                <button class="btn" data-qa="nav-login-btn">LOGIN</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section id="hero" class="section">
+        <div class="container">
+            <h1>MONITOR THE UNSEEN</h1>
+            <p>Advanced metrics for next-generation systems. Gain visibility where others see only void.</p>
+            <button class="btn" data-qa="hero-cta" style="font-size: 1.25rem; padding: 1rem 2.5rem;">INITIALIZE
+                SYSTEM</button>
+        </div>
+    </section>
+
+    <!-- 3. Client Logos -->
+    <section class="section">
+        <div class="container">
+            <div class="grid logo-grid" data-qa="client-logo-grid">
+                <div class="client-logo">TECH CORPS</div>
+                <div class="client-logo">NEXUS AI</div>
+                <div class="client-logo">VORTEX SYS</div>
+                <div class="client-logo">CYBER DYN</div>
+                <div class="client-logo">OMEGA NET</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Feature Tabs -->
+    <section class="section">
+        <div class="container">
+            <div class="tabs-header">
+                <button class="tab-btn" data-qa="tab-trigger" data-tab="analytics"
+                    data-state="active">Analytics</button>
+                <button class="tab-btn" data-qa="tab-trigger" data-tab="security"
+                    data-state="inactive">Security</button>
+                <button class="tab-btn" data-qa="tab-trigger" data-tab="scale" data-state="inactive">Scale</button>
+            </div>
+            <div class="tab-content" id="analytics" data-qa="tab-content" data-state="active">
+                <h2>Real-time Analytics</h2>
+                <p>Process millions of events per second with sub-millisecond latency. Visualized instantly.</p>
+            </div>
+            <div class="tab-content" id="security" data-qa="tab-content" data-state="inactive">
+                <h2>Quantum Security</h2>
+                <p>End-to-end encryption using post-quantum algorithms to secure your data infrastructure.</p>
+            </div>
+            <div class="tab-content" id="scale" data-qa="tab-content" data-state="inactive">
+                <h2>Infinite Scaling</h2>
+                <p>Automatically provision resources based on predictive load modeling. Zero downtime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. System Stats -->
+    <section class="section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" data-qa="stat-counter" data-target="99.9">0%</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-qa="stat-counter" data-target="850">0</span>
+                    <span class="stat-label">Nodes Active</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-qa="stat-counter" data-target="42">0</span>
+                    <span class="stat-label">Threats Blocked</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Config Panel -->
+    <section class="section">
+        <div class="container">
+            <h2>System Preferences</h2>
+            <div class="config-panel">
+                <div class="toggle-row">
+                    <span>Enable Dark Mode</span>
+                    <div class="toggle-switch" data-qa="toggle-switch" data-feature="darkmode" data-checked="true">
+                        <div class="toggle-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <span>Verbose Logging</span>
+                    <div class="toggle-switch" data-qa="toggle-switch" data-feature="logging" data-checked="false">
+                        <div class="toggle-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <span>Auto-Healing</span>
+                    <div class="toggle-switch" data-qa="toggle-switch" data-feature="healing" data-checked="true">
+                        <div class="toggle-thumb"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Server Grid -->
+    <section class="section">
+        <div class="container">
+            <div class="flex" style="justify-content: space-between; margin-bottom: 2rem;">
+                <h2>Active Nodes</h2>
+                <button class="btn-outline" data-qa="add-server-btn">ADD NODE +</button>
+            </div>
+            <div id="server-list" data-qa="server-grid">
+                <!-- Initial Servers -->
+                <div class="server-card">
+                    <span class="server-status">ONLINE</span>
+                    <h3>Server-Alpha-01</h3>
+                    <p>US-EAST-1 | IP: 10.0.0.1</p>
+                </div>
+                <div class="server-card">
+                    <span class="server-status">ONLINE</span>
+                    <h3>Server-Beta-02</h3>
+                    <p>EU-WEST-4 | IP: 10.0.0.2</p>
+                </div>
+                <div class="server-card">
+                    <span class="server-status">ONLINE</span>
+                    <h3>Server-Gamma-03</h3>
+                    <p>AP-SOUTH-1 | IP: 10.0.0.3</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Resource Slider -->
+    <section class="section">
+        <div class="container">
+            <h2>CPU Allocation</h2>
+            <div class="range-container flex">
+                <input type="range" min="0" max="100" value="75" data-qa="cpu-slider">
+                <span class="slider-val" data-qa="slider-value">75%</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Data Table -->
+    <section class="section">
+        <div class="container">
+            <h2>Event Log</h2>
+            <table data-qa="data-table">
+                <thead>
+                    <tr>
+                        <th data-qa="sort-header" data-sort="id">ID</th>
+                        <th data-qa="sort-header" data-sort="severity">Severity</th>
+                        <th data-qa="sort-header" data-sort="status">Status</th>
+                        <th data-qa="sort-header" data-sort="timestamp">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#ERR-902</td>
+                        <td style="color: var(--accent-error)">CRITICAL</td>
+                        <td>Open</td>
+                        <td>14:02:22</td>
+                    </tr>
+                    <tr>
+                        <td>#WRN-115</td>
+                        <td style="color: #fbbf24">WARNING</td>
+                        <td>Resolved</td>
+                        <td>13:55:01</td>
+                    </tr>
+                    <tr>
+                        <td>#INF-004</td>
+                        <td style="color: var(--accent-cyan)">INFO</td>
+                        <td>Closed</td>
+                        <td>12:30:45</td>
+                    </tr>
+                    <tr>
+                        <td>#ERR-881</td>
+                        <td style="color: var(--accent-error)">CRITICAL</td>
+                        <td>Investigating</td>
+                        <td>11:15:12</td>
+                    </tr>
+                    <tr>
+                        <td>#WRN-099</td>
+                        <td style="color: #fbbf24">WARNING</td>
+                        <td>Resolved</td>
+                        <td>09:05:33</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 10. File Upload -->
+    <section class="section">
+        <div class="container">
+            <h2>Data Ingestion</h2>
+            <div class="dropzone" data-qa="file-upload-dropzone">
+                <p>Drag & Drop Log Files or Click to Upload</p>
+                <input type="file" class="hidden" data-qa="file-input">
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Pricing Cards -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center;">Subscription Plans</h2>
+            <div class="grid pricing-grid">
+                <div class="price-card" data-qa="price-card" data-state="inactive">
+                    <h3>Basic</h3>
+                    <div class="price">$29</div>
+                    <p>Essential monitoring for small teams.</p>
+                </div>
+                <div class="price-card" data-qa="price-card" data-state="active">
+                    <h3>Pro</h3>
+                    <div class="price">$99</div>
+                    <p>Advanced capabilities for growing orgs.</p>
+                </div>
+                <div class="price-card" data-qa="price-card" data-state="inactive">
+                    <h3>Enterprise</h3>
+                    <div class="price">Custom</div>
+                    <p>Full spectrum dedicated infrastructure.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. FAQ Accordion -->
+    <section class="section">
+        <div class="container" style="max-width: 800px;">
+            <h2>FAQ</h2>
+
+            <!-- A) Controls & B) Search -->
+            <div class="faq-controls">
+                <input type="text" class="faq-search" placeholder="Search questions..." data-qa="faq-search-input">
+                <button class="control-btn" data-qa="faq-expand-all-btn">Expand All</button>
+                <button class="control-btn" data-qa="faq-collapse-all-btn">Collapse All</button>
+            </div>
+
+            <div id="faq-list">
+                <div class="faq-item" aria-expanded="false" data-qa="faq-item" data-state="closed">
+                    <button class="faq-trigger" data-qa="faq-trigger">
+                        <span class="q-text">How do I integrate?</span>
+                        <span class="faq-icon">▼</span>
+                    </button>
+                    <div class="faq-content">Simply install our agent on your server and configure the API key.</div>
+                </div>
+                <div class="faq-item" aria-expanded="false" data-qa="faq-item" data-state="closed">
+                    <button class="faq-trigger" data-qa="faq-trigger">
+                        <span class="q-text">Is data encrypted?</span>
+                        <span class="faq-icon">▼</span>
+                    </button>
+                    <div class="faq-content">Yes, all data is encrypted at rest and in transit using AES-256.</div>
+                </div>
+                <div class="faq-item" aria-expanded="false" data-qa="faq-item" data-state="closed">
+                    <button class="faq-trigger" data-qa="faq-trigger">
+                        <span class="q-text">Can I export logs?</span>
+                        <span class="faq-icon">▼</span>
+                    </button>
+                    <div class="faq-content">Logs can be exported in JSON, CSV, or XML formats via the dashboard.</div>
+                </div>
+                <div class="faq-item" aria-expanded="false" data-qa="faq-item" data-state="closed">
+                    <button class="faq-trigger" data-qa="faq-trigger">
+                        <span class="q-text">Support availability?</span>
+                        <span class="faq-icon">▼</span>
+                    </button>
+                    <div class="faq-content">24/7 global support for Pro and Enterprise plans.</div>
+                </div>
+            </div>
+
+            <!-- C) Event Log -->
+            <div class="faq-log-panel" data-qa="faq-event-log" id="faqLog">
+                <div class="log-entry">[SYSTEM] Log Initialized...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 13. Footer & Contact -->
+    <footer id="contact">
+        <div class="container">
+            <div class="contact-form" data-qa="contact-form">
+                <h3 style="margin-bottom: 1.5rem;">Contact Support</h3>
+                <div class="form-group">
+                    <input type="email" placeholder="Email Address" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <textarea placeholder="Message" rows="4" class="form-input" required></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">SEND MESSAGE</button>
+                <!-- Hidden Success Message -->
+                <div class="automation-hidden" data-qa="success-message"
+                    style="color: var(--accent-success); margin-top: 1rem; text-align: center;">
+                    Message Sent Successfully
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 2rem; font-size: 0.8rem;">&copy; 2026 QuantumPulse Systems. All
+                rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 14. Trap Modal -->
+    <div class="modal-overlay" data-qa="modal-overlay" data-state="inactive">
+        <div class="modal">
+            <div class="flex" style="justify-content: space-between; margin-bottom: 1rem;">
+                <h3>System Access</h3>
+                <button class="btn-outline" style="padding: 0.25rem 0.5rem;" data-qa="modal-close">X</button>
+            </div>
+            <p>Please enter authorization credentials.</p>
+            <input type="email" placeholder="user@corp.com" class="form-input" style="margin-bottom: 1rem;"
+                data-qa="modal-email">
+            <button class="btn" style="width: 100%;" data-qa="modal-confirm">CONFIRM IDENTITY</button>
+            <div class="automation-hidden" data-qa="modal-success"
+                style="color: var(--accent-success); margin-top: 1rem; text-align: center;">
+                Access Granted
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 4. Feature Tabs ---
+            const tabs = document.querySelectorAll('[data-qa="tab-trigger"]');
+            const contents = document.querySelectorAll('[data-qa="tab-content"]');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Deactivate all
+                    tabs.forEach(t => t.setAttribute('data-state', 'inactive'));
+                    contents.forEach(c => c.setAttribute('data-state', 'inactive'));
+
+                    // Activate clicked
+                    const target = tab.getAttribute('data-tab');
+                    tab.setAttribute('data-state', 'active');
+                    document.getElementById(target).setAttribute('data-state', 'active');
+                });
+            });
+
+            // --- 5. System Stats Animation ---
+            const counters = document.querySelectorAll('[data-qa="stat-counter"]');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const increment = target / 100;
+                let current = 0;
+
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = Math.ceil(current) + (target % 1 !== 0 ? '%' : '');
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target + (target % 1 !== 0 ? '%' : '');
+                    }
+                };
+                updateCounter();
+            });
+
+            // --- 6. Config Panel ---
+            const toggles = document.querySelectorAll('[data-qa="toggle-switch"]');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const currentState = toggle.getAttribute('data-checked') === 'true';
+                    const newState = !currentState;
+                    toggle.setAttribute('data-checked', newState);
+
+                    // Dark Mode Logic
+                    if (toggle.getAttribute('data-feature') === 'darkmode') {
+                        document.body.setAttribute('data-theme', newState ? 'dark' : 'light');
+                    }
+                });
+            });
+
+            // --- 7. Server Grid ---
+            const addServerBtn = document.querySelector('[data-qa="add-server-btn"]');
+            const serverGrid = document.querySelector('[data-qa="server-grid"]');
+
+            addServerBtn.addEventListener('click', () => {
+                const count = serverGrid.children.length + 1;
+                const newCard = document.createElement('div');
+                newCard.className = 'server-card';
+                newCard.innerHTML = `
+                    <span class="server-status">ONLINE</span>
+                    <h3>Server-Node-0${count}</h3>
+                    <p>AUTO-SCALE | IP: 10.0.0.${10 + count}</p>
+                `;
+                serverGrid.appendChild(newCard);
+            });
+
+            // --- 8. Resource Slider ---
+            const slider = document.querySelector('[data-qa="cpu-slider"]');
+            const sliderVal = document.querySelector('[data-qa="slider-value"]');
+            slider.addEventListener('input', (e) => {
+                sliderVal.innerText = e.target.value + '%';
+            });
+
+            // --- 10. File Upload ---
+            const dropzone = document.querySelector('[data-qa="file-upload-dropzone"]');
+            const fileInput = document.querySelector('[data-qa="file-input"]');
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    dropzone.querySelector('p').innerText = "File Selected: " + e.target.files[0].name;
+                    dropzone.style.borderColor = "var(--accent-success)";
+                    dropzone.style.color = "var(--accent-success)";
+                }
+            });
+
+            // --- 11. Pricing Cards ---
+            const cards = document.querySelectorAll('[data-qa="price-card"]');
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    cards.forEach(c => c.setAttribute('data-state', 'inactive'));
+                    card.setAttribute('data-state', 'active');
+                });
+            });
+
+            // --- 12. FAQ Accordion & Advanced Controls ---
+            const faqList = document.getElementById('faq-list');
+            const searchInput = document.querySelector('[data-qa="faq-search-input"]');
+            const expandAllBtn = document.querySelector('[data-qa="faq-expand-all-btn"]');
+            const collapseAllBtn = document.querySelector('[data-qa="faq-collapse-all-btn"]');
+            const logPanel = document.getElementById('faqLog');
+
+            function logFaqEvent(msg) {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerText = msg;
+                logPanel.appendChild(entry);
+                logPanel.scrollTop = logPanel.scrollHeight;
+            }
+
+            function toggleFaqItem(item, forceState = null) {
+                const isExpanded = item.getAttribute('aria-expanded') === 'true';
+                const newState = forceState !== null ? forceState : !isExpanded;
+
+                item.setAttribute('aria-expanded', newState);
+                item.setAttribute('data-state', newState ? 'open' : 'closed');
+
+                // Logging
+                const qText = item.querySelector('.q-text').innerText;
+                if (newState !== isExpanded) { // Only log if changed
+                    logFaqEvent(`${newState ? "OPENED" : "CLOSED"}: ${qText}`);
+                }
+            }
+
+            // Click Handler (Delegation)
+            faqList.addEventListener('click', (e) => {
+                const trigger = e.target.closest('[data-qa="faq-trigger"]');
+                if (trigger) {
+                    const item = trigger.closest('[data-qa="faq-item"]');
+                    toggleFaqItem(item);
+                }
+            });
+
+            // Expand/Collapse All
+            expandAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('[data-qa="faq-item"]').forEach(item => {
+                    if (item.style.display !== 'none') toggleFaqItem(item, true);
+                });
+            });
+
+            collapseAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('[data-qa="faq-item"]').forEach(item => {
+                    if (item.style.display !== 'none') toggleFaqItem(item, false);
+                });
+            });
+
+            // Search Filter
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const items = document.querySelectorAll('[data-qa="faq-item"]');
+
+                items.forEach(item => {
+                    const text = item.querySelector('.q-text').innerText.toLowerCase();
+                    const match = text.includes(term);
+
+                    if (match) {
+                        item.classList.remove('hidden');
+                        item.style.display = 'block'; // Ensure visibility
+                    } else {
+                        item.classList.add('hidden');
+                        item.style.display = 'none'; // Ensure hidden
+                    }
+                });
+            });
+
+            // --- 13. Contact Form ---
+            const contactForm = document.querySelector('[data-qa="contact-form"]'); // Container
+            const formBtn = contactForm.querySelector('button[type="submit"]');
+            const successMsg = document.querySelector('[data-qa="success-message"]');
+
+            formBtn.addEventListener('click', (e) => {
+                e.preventDefault(); // Prevent actual submission
+                formBtn.innerText = "SENDING...";
+
+                setTimeout(() => {
+                    formBtn.innerText = "SEND MESSAGE";
+                    successMsg.style.opacity = '1'; // Visual reveal
+                    successMsg.classList.remove('automation-hidden'); // Class toggle if needed for logic
+                }, 1000);
+            });
+
+            // --- 14. Trap Modal ---
+            const modalOverlay = document.querySelector('[data-qa="modal-overlay"]');
+            const heroCta = document.querySelector('[data-qa="hero-cta"]');
+            const closeModal = document.querySelector('[data-qa="modal-close"]');
+            const modalConfirm = document.querySelector('[data-qa="modal-confirm"]');
+            const modalEmail = document.querySelector('[data-qa="modal-email"]');
+            const modalSuccess = document.querySelector('[data-qa="modal-success"]');
+
+            heroCta.addEventListener('click', () => {
+                modalOverlay.setAttribute('data-state', 'active');
+            });
+
+            closeModal.addEventListener('click', () => {
+                modalOverlay.setAttribute('data-state', 'inactive');
+                modalSuccess.style.opacity = '0';
+                modalEmail.value = '';
+            });
+
+            modalConfirm.addEventListener('click', () => {
+                const email = modalEmail.value;
+                if (email.includes('@') && email.includes('.')) {
+                    modalSuccess.style.opacity = '1';
+                } else {
+                    alert('Invalid Email Format');
+                }
+            });
+
+        });
+    </script>
+</body>
+
+</html>
