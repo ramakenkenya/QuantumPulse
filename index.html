@@ -819,6 +819,47 @@
         </div>
     </section>
 
+    <!-- NEW: System Calculator -->
+    <section class="section">
+        <div class="container">
+            <h2>System Calculator</h2>
+            <div class="config-panel" style="max-width: 600px;">
+                <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Input
+                            A</label>
+                        <input type="number" class="form-input" data-qa="calc-input-a" placeholder="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Operation</label>
+                        <select class="form-input" data-qa="calc-operation">
+                            <option value="add">Add (+)</option>
+                            <option value="subtract">Subtract (-)</option>
+                            <option value="multiply">Multiply (*)</option>
+                            <option value="divide">Divide (/)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Input
+                            B</label>
+                        <input type="number" class="form-input" data-qa="calc-input-b" placeholder="0">
+                    </div>
+                </div>
+                <div class="flex" style="margin-top: 1.5rem; justify-content: space-between; align-items: center;">
+                    <button class="btn" data-qa="calc-btn">CALCULATE</button>
+                    <div class="result-box" style="text-align: right;">
+                        <span style="color: var(--text-secondary); margin-right: 1rem;">Result:</span>
+                        <span data-qa="calc-result"
+                            style="font-size: 1.5rem; font-weight: 700; color: var(--accent-cyan);">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- 8. Resource Slider -->
     <section class="section">
         <div class="container">
@@ -1216,6 +1257,41 @@
                 } else {
                     alert('Invalid Email Format');
                 }
+            });
+
+
+            // --- System Calculator ---
+            const calcBtn = document.querySelector('[data-qa="calc-btn"]');
+            const inputA = document.querySelector('[data-qa="calc-input-a"]');
+            const inputB = document.querySelector('[data-qa="calc-input-b"]');
+            const operation = document.querySelector('[data-qa="calc-operation"]');
+            const resultDisplay = document.querySelector('[data-qa="calc-result"]');
+
+            calcBtn.addEventListener('click', () => {
+                const a = inputA.value; // INTENTIONAL BUG 1: Reading as string (causes concatenation on +)
+                const b = inputB.value;
+                const op = operation.value;
+                let res;
+
+                switch (op) {
+                    case 'add':
+                        res = a + b; // INTENTIONAL BUG 1: String concatenation
+                        break;
+                    case 'subtract':
+                        res = b - a; // INTENTIONAL BUG 2: Reversed operands
+                        break;
+                    case 'multiply':
+                        res = a * b; // Works fine (JS type coercion)
+                        break;
+                    case 'divide':
+                        if (b == 0) {
+                            res = 0; // INTENTIONAL BUG 3: Returns 0 instead of Error/Infinity
+                        } else {
+                            res = a / b;
+                        }
+                        break;
+                }
+                resultDisplay.innerText = res;
             });
 
         });
